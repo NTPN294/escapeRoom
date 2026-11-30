@@ -181,3 +181,37 @@ button.game:focus-visible {
   text-align: center;
   color: #999;
 }
+
+/* Wachtende game: volgende game is bezet door een andere groep */
+.game.waiting {
+  background-color: #fff6e0;
+  border-color: #f3d998;
+  color: #8a5a00;
+}
+
+button.game.waiting:hover {
+  border-color: #e6bd55;
+}
+
+/* Status van de groep naast de naam */
+.status-badge {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  vertical-align: middle;
+}
+
+.status-badge.waiting {
+  background-color: #fff6e0;
+  color: #8a5a00;
+}
+
+.status-badge.done {
+  background-color: #e9f7ee;
+  color: #1d6b38;
+}

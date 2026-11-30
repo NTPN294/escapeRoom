@@ -2,7 +2,15 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Group, GroupGame } from '../../models';
 import { GroupService } from '../../services/group.service';
 import { ConfirmDialog } from '../confirm-dialog/confirm-dialog';
-import { activeGameIndex, formatTime, gameColumnIndexes, gameSeconds, totalSeconds } from '../../shared/time';
+import {
+  activeGameIndex,
+  formatTime,
+  gameColumnIndexes,
+  gameSeconds,
+  groupStatus,
+  totalSeconds,
+  waitingGameIndex
+} from '../../shared/time';
 
 @Component({
   selector: 'app-home',
@@ -19,6 +27,8 @@ export class Home {
 
   protected readonly formatTime = formatTime;
   protected readonly activeGameIndex = activeGameIndex;
+  protected readonly waitingGameIndex = waitingGameIndex;
+  protected readonly groupStatus = groupStatus;
 
   protected gameName(gameId: number): string {
     return this.groupService.gameName(gameId);

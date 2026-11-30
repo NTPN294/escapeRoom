@@ -16,7 +16,17 @@
       <tbody>
         @for (group of groups(); track group.id) {
           <tr>
-            <td class="group-name">{{ group.name }}</td>
+            <td class="group-name">
+                {{ group.name }}
+                @switch (groupStatus(group)) {
+                  @case ('waiting') {
+                    <span class="status-badge waiting" [title]="'Wacht tot ' + gameName(group.games[waitingGameIndex(group)].gameId) + ' vrij is'">Wacht</span>
+                  }
+                  @case ('done') {
+                    <span class="status-badge done">Klaar</span>
+                  }
+                }
+              </td>
             @for (col of gameColumns(); track col) {
               <td class="game-col">
                 @if (group.games[col]; as game) {
@@ -26,6 +36,7 @@
                     [class.done]="game.completed"
                     [class.todo]="!game.completed"
                     [class.running]="col === activeGameIndex(group)"
+                    [class.waiting]="col === waitingGameIndex(group)"
                     [title]="game.completed ? 'Klik om op niet klaar te zetten' : 'Klik om op klaar te zetten'"
                     (click)="askToggle(group, game)"
                   >
@@ -36,6 +47,8 @@
                         {{ formatTime(gameTime(game)) }}
                         @if (col === activeGameIndex(group)) {
                           <span class="running-label">· loopt</span>
+                        } @else if (col === waitingGameIndex(group)) {
+                          <span class="running-label">· wacht (bezet)</span>
                         }
                       </span>
                     </div>

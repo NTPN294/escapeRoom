@@ -27,6 +27,18 @@ export class GroupService {
 
   readonly gameById = computed(() => new Map(this._games().map(g => [g.id, g])));
 
+  /** Welke groep speelt welke game nu (game-id → groep) */
+  readonly runningGroupByGame = computed(() => {
+    const map = new Map<number, Group>();
+    for (const group of this._groups()) {
+      const running = group.games.find(g => g.startedAt);
+      if (running) {
+        map.set(running.gameId, group);
+      }
+    }
+    return map;
+  });
+
   /** Aantal groepen per game-id */
   readonly gameUsage = computed(() => {
     const usage = new Map<number, number>();
@@ -101,6 +113,11 @@ export class GroupService {
 
   private describeError(err: unknown): string {
     const status = (err as { status?: number })?.status;
+    // Foutmelding die n8n zelf meestuurt, bijv. { ok: false, error: '...' }
+    const serverMessage = (err as { error?: { error?: string } })?.error?.error;
+    if (serverMessage) {
+      return serverMessage;
+    }
     if (status === 0) {
       return 'Kan n8n niet bereiken. Draait n8n en staan de workflows op actief?';
     }

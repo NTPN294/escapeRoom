@@ -1,8 +1,17 @@
 import { Component, ElementRef, HostListener, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { N8N_PUBLIC_URL } from '../../api.config';
 import { Group, GroupGame } from '../../models';
 import { GroupService } from '../../services/group.service';
 import { ConfirmDialog } from '../confirm-dialog/confirm-dialog';
-import { activeGameIndex, formatTime, gameColumnIndexes, gameSeconds, totalSeconds } from '../../shared/time';
+import {
+  activeGameIndex,
+  formatTime,
+  gameColumnIndexes,
+  gameSeconds,
+  groupStatus,
+  totalSeconds,
+  waitingGameIndex
+} from '../../shared/time';
 
 @Component({
   selector: 'app-admin',
@@ -21,6 +30,8 @@ export class Admin {
 
   protected readonly formatTime = formatTime;
   protected readonly activeGameIndex = activeGameIndex;
+  protected readonly waitingGameIndex = waitingGameIndex;
+  protected readonly groupStatus = groupStatus;
 
   protected gameName(gameId: number): string {
     return this.groupService.gameName(gameId);
@@ -32,6 +43,24 @@ export class Admin {
 
   protected totalTime(group: Group): number {
     return totalSeconds(group, this.groupService.now());
+  }
+
+  // Klaar-link per game (voor het apparaat bij de game)
+  protected readonly runningGroupByGame = this.groupService.runningGroupByGame;
+  protected readonly copiedGameId = signal<number | null>(null);
+
+  protected completeLink(gameId: number): string {
+    return `${N8N_PUBLIC_URL}/game-complete?gameId=${gameId}`;
+  }
+
+  protected async copyLink(gameId: number): Promise<void> {
+    await navigator.clipboard.writeText(this.completeLink(gameId));
+    this.copiedGameId.set(gameId);
+    setTimeout(() => {
+      if (this.copiedGameId() === gameId) {
+        this.copiedGameId.set(null);
+      }
+    }, 2000);
   }
 
   // Popup: groep toevoegen / bewerken

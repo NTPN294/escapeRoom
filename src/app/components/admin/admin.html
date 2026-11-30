@@ -21,15 +21,26 @@
         <tbody>
           @for (group of groups(); track group.id) {
             <tr>
-              <td class="group-name">{{ group.name }}</td>
+              <td class="group-name">
+                {{ group.name }}
+                @switch (groupStatus(group)) {
+                  @case ('waiting') {
+                    <span class="status-badge waiting" [title]="'Wacht tot ' + gameName(group.games[waitingGameIndex(group)].gameId) + ' vrij is'">Wacht</span>
+                  }
+                  @case ('done') {
+                    <span class="status-badge done">Klaar</span>
+                  }
+                }
+              </td>
               @for (col of gameColumns(); track col) {
                 <td class="game-col">
                   @if (group.games[col]; as game) {
-                    <button type="button" class="game" [class.done]="game.completed" [class.todo]="!game.completed" [class.running]="col === activeGameIndex(group)" [title]="game.completed ? 'Klik om op niet klaar te zetten' : 'Klik om op klaar te zetten'" (click)="askToggle(group, game)">
+                    <button type="button" class="game" [class.done]="game.completed" [class.todo]="!game.completed" [class.running]="col === activeGameIndex(group)"
+                    [class.waiting]="col === waitingGameIndex(group)" [title]="game.completed ? 'Klik om op niet klaar te zetten' : 'Klik om op klaar te zetten'" (click)="askToggle(group, game)">
                       <span class="status-dot"></span>
                       <div>
                         <span class="game-name">{{ gameName(game.gameId) }}</span>
-                        <span class="game-time">{{ formatTime(gameTime(game)) }}@if (col === activeGameIndex(group)) { <span class="running-label">· loopt</span> }</span>
+                        <span class="game-time">{{ formatTime(gameTime(game)) }}&nbsp;@if (col === activeGameIndex(group)) { <span class="running-label">· loopt</span> } @else if (col === waitingGameIndex(group)) { <span class="running-label">· wacht (bezet)</span> }</span>
                       </div>
                     </button>
                   }
@@ -68,10 +79,31 @@
     <div class="game-grid">
       @for (game of games(); track game.id) {
         <div class="card game-card">
-          <h3>{{ game.name }}</h3>
+          <div class="game-card-header">
+            <h3>{{ game.name }}</h3>
+            <span class="game-id">ID {{ game.id }}</span>
+          </div>
           <p>{{ game.description }}</p>
-          @let count = gameUsage().get(game.id) ?? 0;
-          <span class="usage">{{ count }} {{ count === 1 ? 'groep' : 'groepen' }}</span>
+
+          <div class="game-card-meta">
+            @let count = gameUsage().get(game.id) ?? 0;
+            <span class="usage">{{ count }} {{ count === 1 ? 'groep' : 'groepen' }}</span>
+            @if (runningGroupByGame().get(game.id); as playing) {
+              <span class="occupied">▶ {{ playing.name }}</span>
+            } @else {
+              <span class="free">Vrij</span>
+            }
+          </div>
+
+          <div class="complete-link">
+            <span class="label">Klaar-link</span>
+            <div class="link-row">
+              <code [title]="completeLink(game.id)">{{ completeLink(game.id) }}</code>
+              <button type="button" class="btn btn-secondary btn-small" (click)="copyLink(game.id)">
+                {{ copiedGameId() === game.id ? '✓ Gekopieerd' : 'Kopieer' }}
+              </button>
+            </div>
+          </div>
         </div>
       }
     </div>
@@ -111,7 +143,7 @@
         </div>
 
         <div class="field">
-          <span class="label">Games</span>
+          <span class="label">Games <span class="label-hint">(vaste speelvolgorde, sleep om te wijzigen)</span></span>
           @if (formGames().length) {
             <ol class="game-list">
               @for (game of formGames(); track game; let i = $index) {

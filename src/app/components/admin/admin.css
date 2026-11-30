@@ -53,6 +53,83 @@ h3 {
   color: #666;
 }
 
+.game-card-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.game-id {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #999;
+}
+
+.game-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.occupied,
+.free {
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.occupied {
+  background-color: #e9f7ee;
+  color: #1d6b38;
+}
+
+.free {
+  background-color: #f1f1f1;
+  color: #777;
+}
+
+.complete-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #f1f1f1;
+}
+
+.link-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.link-row code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0.4rem 0.6rem;
+  border-radius: 8px;
+  background-color: #f6f6f7;
+  font-size: 0.75rem;
+  color: #444;
+}
+
+.btn-small {
+  padding: 0.4rem 0.7rem;
+  font-size: 0.8rem;
+}
+
+.label-hint {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+  color: #999;
+}
+
 .usage {
   align-self: flex-start;
   padding: 0.25rem 0.65rem;

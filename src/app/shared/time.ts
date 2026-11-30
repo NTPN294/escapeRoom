@@ -15,6 +15,23 @@ export function activeGameIndex(group: Group): number {
   return group.games.findIndex(g => !!g.startedAt);
 }
 
+export type GroupStatus = 'running' | 'waiting' | 'done' | 'empty';
+
+/**
+ * running = speelt een game, waiting = volgende game is bezet door een andere groep,
+ * done = alle games klaar, empty = geen games gekoppeld.
+ */
+export function groupStatus(group: Group): GroupStatus {
+  if (!group.games.length) return 'empty';
+  if (group.games.some(g => g.startedAt)) return 'running';
+  return group.games.every(g => g.completed) ? 'done' : 'waiting';
+}
+
+/** Index van de game waarop een wachtende groep wacht (-1 = wacht niet) */
+export function waitingGameIndex(group: Group): number {
+  return groupStatus(group) === 'waiting' ? group.games.findIndex(g => !g.completed) : -1;
+}
+
 export function formatTime(seconds: number): string {
   const h = Math.floor(seconds / 3600);
   const m = Math.floor((seconds % 3600) / 60);
