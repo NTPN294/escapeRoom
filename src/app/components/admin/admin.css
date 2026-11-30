@@ -1,0 +1,453 @@
+/* Tabel-styling komt uit shared/group-table.css (zelfde als Home) */
+
+.admin {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.page-header h2 {
+  margin: 0;
+}
+
+h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #1f1f1f;
+}
+
+/* Acties-kolom */
+.actions-col {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.empty-row {
+  padding: 2rem;
+  text-align: center;
+  color: #999;
+}
+
+/* Huidige games */
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.game-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.25rem 1.5rem;
+  border-top: 4px solid var(--red);
+}
+
+.game-card p {
+  margin: 0;
+  flex: 1;
+  font-size: 0.875rem;
+  color: #666;
+}
+
+.usage {
+  align-self: flex-start;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background-color: var(--light-red);
+  color: var(--red);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* Knoppen */
+.btn {
+  padding: 0.6rem 1rem;
+  border: none;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+
+.btn-primary {
+  background-color: var(--red);
+  color: var(--white);
+  box-shadow: 0 2px 8px rgba(198, 0, 42, 0.25);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: #a30023;
+}
+
+.btn-primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn-secondary {
+  background-color: var(--light-red);
+  color: var(--red);
+}
+
+.btn-secondary:hover {
+  background-color: #f7cdd5;
+}
+
+.btn-ghost {
+  padding: 0.45rem 0.75rem;
+  background: transparent;
+  color: #555;
+  font-size: 0.85rem;
+}
+
+.btn-ghost:hover {
+  background-color: #f1f1f1;
+}
+
+.btn-ghost.danger:hover {
+  background-color: var(--light-red);
+  color: var(--red);
+}
+
+/* Popup */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background-color: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(3px);
+  animation: fade-in 0.15s ease;
+}
+
+.modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(100vh - 2rem);
+  background-color: var(--white);
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  animation: pop-in 0.18s ease;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid #f1f1f1;
+}
+
+.close {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #888;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.close:hover {
+  background-color: #f1f1f1;
+  color: #333;
+}
+
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  overflow-y: auto;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid #f1f1f1;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Formulier */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #6b6b6b;
+}
+
+input,
+textarea {
+  width: 100%;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.9rem;
+  background-color: var(--white);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+textarea {
+  resize: vertical;
+}
+
+input:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px var(--light-red);
+}
+
+.inline-input {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.inline-input input {
+  flex: 1;
+}
+
+.error {
+  font-size: 0.8rem;
+  color: var(--red);
+}
+
+/* Chips */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.5rem 0.35rem 0.75rem;
+  border: 1px solid #e6e6e6;
+  border-radius: 999px;
+  background-color: #f6f6f7;
+  color: #333;
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.chip button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  opacity: 0.6;
+  cursor: pointer;
+}
+
+.chip button:hover {
+  opacity: 1;
+  background-color: rgba(0, 0, 0, 0.08);
+}
+
+.empty {
+  font-size: 0.85rem;
+  color: #999;
+}
+
+/* Games-lijst in popup (sleepbaar) */
+.game-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #e6e6e6;
+  border-radius: 10px;
+  background-color: var(--white);
+  cursor: grab;
+  user-select: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+
+.game-list li:hover {
+  border-color: #d5d5d5;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.game-list li:active {
+  cursor: grabbing;
+}
+
+.game-list li.dragging {
+  opacity: 0.4;
+}
+
+.game-list li.drag-over {
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px var(--light-red);
+}
+
+.drag-handle {
+  color: #bbb;
+  font-size: 0.9rem;
+  letter-spacing: -2px;
+}
+
+.game-index {
+  flex-shrink: 0;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background-color: var(--light-red);
+  color: var(--red);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.game-list-name {
+  flex: 1;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #1f1f1f;
+}
+
+.remove {
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #999;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.remove:hover {
+  background-color: var(--light-red);
+  color: var(--red);
+}
+
+/* Game toevoegen + menu */
+.add-game {
+  position: relative;
+  align-self: flex-start;
+}
+
+.game-menu {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 280px;
+  padding: 0.5rem;
+  background-color: var(--white);
+  border: 1px solid #eee;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+.game-search {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.game-menu ul {
+  max-height: 220px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.game-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.game-menu button:hover:not(:disabled) {
+  background-color: var(--light-red);
+  color: var(--red);
+}
+
+.game-menu button:disabled {
+  color: #aaa;
+  cursor: default;
+}
+
+.added {
+  font-size: 0.75rem;
+  color: #2e9e4f;
+}
+
+.no-results {
+  padding: 0.55rem 0.75rem;
+  font-size: 0.85rem;
+  color: #999;
+}

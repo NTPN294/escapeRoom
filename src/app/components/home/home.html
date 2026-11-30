@@ -1,0 +1,59 @@
+<section class="active-groups">
+  <h2>Actieve groepen</h2>
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>Groep</th>
+          @for (col of gameColumns(); track col) {
+            <th class="game-col">Game {{ col + 1 }}</th>
+          }
+          <th>Leden</th>
+          <th class="total-col">Totale tijd</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (group of groups(); track group.id) {
+          <tr>
+            <td class="group-name">{{ group.name }}</td>
+            @for (col of gameColumns(); track col) {
+              <td class="game-col">
+                @if (group.games[col]; as game) {
+                  <button type="button" class="game" [class.done]="game.completed" [class.todo]="!game.completed" [class.running]="col === activeGameIndex(group)" [title]="game.completed ? 'Klik om op niet klaar te zetten' : 'Klik om op klaar te zetten'" (click)="askToggle(group, game)">
+                    <span class="status-dot"></span>
+                    <div>
+                      <span class="game-name">{{ game.name }}</span>
+                      <span class="game-time">{{ formatTime(game.time) }}@if (col === activeGameIndex(group)) { <span class="running-label">· loopt</span> }</span>
+                    </div>
+                  </button>
+                }
+              </td>
+            }
+            <td>
+              <ul class="members">
+                @for (member of group.members; track member) {
+                  <li>{{ member }}</li>
+                }
+              </ul>
+            </td>
+            <td class="total-col">
+              <span class="total">{{ formatTime(totalTime(group)) }}</span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+@if (pendingToggle(); as pending) {
+  <app-confirm-dialog
+    [title]="pending.game.completed ? 'Game op niet klaar zetten?' : 'Game op klaar zetten?'"
+    [message]="'Wil je ' + pending.game.name + ' van ' + pending.group.name + (pending.game.completed ? ' weer op niet klaar zetten?' : ' op klaar zetten?')"
+    [confirmLabel]="pending.game.completed ? 'Niet klaar' : 'Klaar'"
+    [variant]="pending.game.completed ? 'danger' : 'success'"
+    (confirmed)="confirmToggle()"
+    (cancelled)="pendingToggle.set(null)"
+  />
+}

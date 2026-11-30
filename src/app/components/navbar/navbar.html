@@ -1,0 +1,17 @@
+<nav class="navbar">
+  <button class="menu-button" type="button" aria-label="Menu openen" (click)="toggleSidebar()">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+  <span class="brand">Avans Escape Room</span>
+</nav>
+
+@if (sidebarOpen()) {
+  <div class="backdrop" (click)="closeSidebar()"></div>
+}
+
+<aside class="sidebar" [class.open]="sidebarOpen()">
+  <a routerLink="/home" routerLinkActive="active" (click)="closeSidebar()">Home</a>
+  <a routerLink="/admin" routerLinkActive="active" (click)="closeSidebar()">Admin</a>
+</aside>

@@ -1,0 +1,177 @@
+h2 {
+  margin: 0 0 1.25rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1f1f1f;
+  letter-spacing: -0.01em;
+}
+
+.card {
+  background-color: var(--white);
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.06);
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.9rem 1.25rem;
+  text-align: left;
+  vertical-align: middle;
+}
+
+thead th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #6b6b6b;
+  background-color: #fafafa;
+  border-bottom: 1px solid #eee;
+  white-space: nowrap;
+}
+
+tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+tbody tr:not(:last-child) td {
+  border-bottom: 1px solid #f1f1f1;
+}
+
+tbody tr:hover {
+  background-color: #fdf6f7;
+}
+
+.group-name {
+  font-weight: 600;
+  color: #1f1f1f;
+  white-space: nowrap;
+}
+
+/* Game badge */
+.game-col {
+  width: 200px;
+  min-width: 200px;
+  max-width: 200px;
+}
+
+.game {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.game.done {
+  background-color: #e9f7ee;
+  border-color: #c5ebd2;
+  color: #1d6b38;
+}
+
+.game.todo {
+  background-color: var(--light-red);
+  border-color: #f5c2cc;
+  color: #a10022;
+}
+
+.status-dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.game > div {
+  min-width: 0;
+}
+
+.game-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.game-time {
+  display: block;
+  font-size: 0.78rem;
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+
+.members {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: #444;
+  white-space: nowrap;
+}
+
+.total-col {
+  text-align: right;
+}
+
+.total {
+  display: inline-block;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background-color: var(--red);
+  color: var(--white);
+  font-weight: 700;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Game-cel is klikbaar (klaar / niet klaar) */
+button.game {
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+}
+
+button.game:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+button.game.done:hover {
+  border-color: #8fd6a7;
+}
+
+button.game.todo:hover {
+  border-color: #ee98a9;
+}
+
+button.game:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+/* Game die nu loopt (tijd telt op) */
+.game.running .status-dot {
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.running-label {
+  font-weight: 600;
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 currentColor; opacity: 1; }
+  50% { box-shadow: 0 0 0 4px transparent; opacity: 0.5; }
+}

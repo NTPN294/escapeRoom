@@ -1,0 +1,242 @@
+<div class="admin">
+  <section>
+    <div class="page-header">
+      <h2>Groepen beheren</h2>
+      <button type="button" class="btn btn-primary" (click)="openNew()">+ Groep toevoegen</button>
+    </div>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Groep</th>
+            @for (col of gameColumns(); track col) {
+              <th class="game-col">Game {{ col + 1 }}</th>
+            }
+            <th>Leden</th>
+            <th class="total-col">Totale tijd</th>
+            <th class="actions-col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (group of groups(); track group.id) {
+            <tr>
+              <td class="group-name">{{ group.name }}</td>
+              @for (col of gameColumns(); track col) {
+                <td class="game-col">
+                  @if (group.games[col]; as game) {
+                    <button type="button" class="game" [class.done]="game.completed" [class.todo]="!game.completed" [class.running]="col === activeGameIndex(group)" [title]="game.completed ? 'Klik om op niet klaar te zetten' : 'Klik om op klaar te zetten'" (click)="askToggle(group, game)">
+                      <span class="status-dot"></span>
+                      <div>
+                        <span class="game-name">{{ game.name }}</span>
+                        <span class="game-time">{{ formatTime(game.time) }}@if (col === activeGameIndex(group)) { <span class="running-label">· loopt</span> }</span>
+                      </div>
+                    </button>
+                  }
+                </td>
+              }
+              <td>
+                <ul class="members">
+                  @for (member of group.members; track member) {
+                    <li>{{ member }}</li>
+                  }
+                </ul>
+              </td>
+              <td class="total-col">
+                <span class="total">{{ formatTime(totalTime(group)) }}</span>
+              </td>
+              <td class="actions-col">
+                <button type="button" class="btn btn-ghost" (click)="openEdit(group)">Bewerken</button>
+                <button type="button" class="btn btn-ghost danger" (click)="removeGroup(group)">Verwijderen</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td class="empty-row" [attr.colspan]="gameColumns().length + 4">Nog geen groepen</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="page-header">
+      <h2>Games</h2>
+      <button type="button" class="btn btn-primary" (click)="openNewGame()">+ Game toevoegen</button>
+    </div>
+    <div class="game-grid">
+      @for (game of games(); track game.id) {
+        <div class="card game-card">
+          <h3>{{ game.name }}</h3>
+          <p>{{ game.description }}</p>
+          @let count = gameUsage().get(game.name) ?? 0;
+          <span class="usage">{{ count }} {{ count === 1 ? 'groep' : 'groepen' }}</span>
+        </div>
+      }
+    </div>
+  </section>
+</div>
+
+@if (popupOpen()) {
+  <div class="overlay" (click)="closePopup()">
+    <div class="modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ editingId() === null ? 'Groep toevoegen' : 'Groep bewerken' }}</h3>
+        <button type="button" class="close" aria-label="Sluiten" (click)="closePopup()">×</button>
+      </div>
+
+      <div class="modal-body">
+        <label class="field">
+          <span class="label">Groepsnaam</span>
+          <input type="text" placeholder="Bijv. Groep 6" [value]="formName()" (input)="onNameInput($event)" />
+        </label>
+
+        <div class="field">
+          <span class="label">Leden</span>
+          <div class="inline-input">
+            <input #memberInput type="text" placeholder="Naam lid" (keydown.enter)="addMember(memberInput)" />
+            <button type="button" class="btn btn-secondary" (click)="addMember(memberInput)">Toevoegen</button>
+          </div>
+          @if (formMembers().length) {
+            <div class="chips">
+              @for (member of formMembers(); track member) {
+                <span class="chip">
+                  {{ member }}
+                  <button type="button" aria-label="Verwijderen" (click)="removeMember(member)">×</button>
+                </span>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="field">
+          <span class="label">Games</span>
+          @if (formGames().length) {
+            <ol class="game-list">
+              @for (game of formGames(); track game; let i = $index) {
+                <li
+                  draggable="true"
+                  [class.dragging]="dragIndex() === i"
+                  [class.drag-over]="dragOverIndex() === i && dragIndex() !== i"
+                  (dragstart)="onDragStart($event, i)"
+                  (dragover)="onDragOver($event, i)"
+                  (drop)="onDrop($event, i)"
+                  (dragend)="onDragEnd()"
+                >
+                  <span class="drag-handle" aria-hidden="true">⋮⋮</span>
+                  <span class="game-index">Game {{ i + 1 }}</span>
+                  <span class="game-list-name">{{ game }}</span>
+                  <button type="button" class="remove" aria-label="Game verwijderen" (click)="removeGame(game)">×</button>
+                </li>
+              }
+            </ol>
+          } @else {
+            <span class="empty">Nog geen games toegevoegd</span>
+          }
+
+          <div class="add-game">
+            <button type="button" class="btn btn-secondary" (click)="toggleGameMenu()">
+              + Game toevoegen
+            </button>
+            @if (gameMenuOpen()) {
+              <div class="game-menu">
+                <input
+                  #gameSearchInput
+                  class="game-search"
+                  type="search"
+                  placeholder="Zoek een game…"
+                  [value]="gameSearch()"
+                  (input)="onGameSearch($event)"
+                  (keydown.escape)="$event.stopPropagation(); gameMenuOpen.set(false)"
+                />
+                <ul>
+                  @for (game of filteredGames(); track game.id) {
+                    @let added = formGames().includes(game.name);
+                    <li>
+                      <button type="button" [disabled]="added" (click)="addGame(game.name)">
+                        <span>{{ game.name }}</span>
+                        @if (added) {
+                          <span class="added">✓ Toegevoegd</span>
+                        }
+                      </button>
+                    </li>
+                  } @empty {
+                    <li class="no-results">Geen games gevonden</li>
+                  }
+                </ul>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" (click)="closePopup()">Annuleren</button>
+        <button type="button" class="btn btn-primary" [disabled]="!formName().trim()" (click)="save()">
+          {{ editingId() === null ? 'Groep toevoegen' : 'Opslaan' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (gamePopupOpen()) {
+  <div class="overlay" (click)="closeGamePopup()">
+    <div class="modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Game toevoegen</h3>
+        <button type="button" class="close" aria-label="Sluiten" (click)="closeGamePopup()">×</button>
+      </div>
+
+      <div class="modal-body">
+        <label class="field">
+          <span class="label">Naam</span>
+          <input
+            type="text"
+            placeholder="Bijv. De Tombe"
+            [value]="gameFormName()"
+            (input)="onGameNameInput($event)"
+            (keydown.enter)="saveGame()"
+          />
+          @if (gameNameTaken()) {
+            <span class="error">Er bestaat al een game met deze naam</span>
+          }
+        </label>
+
+        <label class="field">
+          <span class="label">Beschrijving</span>
+          <textarea
+            rows="3"
+            placeholder="Korte beschrijving van de game"
+            [value]="gameFormDescription()"
+            (input)="onGameDescriptionInput($event)"
+          ></textarea>
+        </label>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" (click)="closeGamePopup()">Annuleren</button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="!gameFormName().trim() || gameNameTaken()"
+          (click)="saveGame()"
+        >
+          Game toevoegen
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (pendingToggle(); as pending) {
+  <app-confirm-dialog
+    [title]="pending.game.completed ? 'Game op niet klaar zetten?' : 'Game op klaar zetten?'"
+    [message]="'Wil je ' + pending.game.name + ' van ' + pending.group.name + (pending.game.completed ? ' weer op niet klaar zetten?' : ' op klaar zetten?')"
+    [confirmLabel]="pending.game.completed ? 'Niet klaar' : 'Klaar'"
+    [variant]="pending.game.completed ? 'danger' : 'success'"
+    (confirmed)="confirmToggle()"
+    (cancelled)="pendingToggle.set(null)"
+  />
+}
