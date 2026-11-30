@@ -1,103 +1,115 @@
+import { HttpClient } from '@angular/common/http';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
-import { Group, groups as sampleGroups } from '../../sampledata/groups';
-import { AvailableGame, availableGames } from '../../sampledata/games';
-import { activeGameIndex } from '../shared/time';
+import { firstValueFrom } from 'rxjs';
+import { API_BASE_URL, POLL_INTERVAL_MS } from '../api.config';
+import { Game, Group, GroupInput } from '../models';
 
-export interface GroupInput {
-  name: string;
-  members: string[];
-  gameNames: string[];
-}
-
+/**
+ * Praat met de n8n-webhooks. Zie docs/n8n-backend.md voor de endpoints.
+ */
 @Injectable({ providedIn: 'root' })
 export class GroupService {
-  private readonly _groups = signal<Group[]>(structuredClone(sampleGroups));
+  private readonly http = inject(HttpClient);
+
+  private readonly _groups = signal<Group[]>([]);
+  private readonly _games = signal<Game[]>([]);
 
   readonly groups = this._groups.asReadonly();
-  private readonly _games = signal<AvailableGame[]>(structuredClone(availableGames));
   readonly games = this._games.asReadonly();
 
-  constructor() {
-    // Elke seconde: de eerste niet-afgeronde game van elke groep telt 1 seconde op
-    const timer = setInterval(() => this.tick(), 1000);
-    inject(DestroyRef).onDestroy(() => clearInterval(timer));
-  }
+  /** true tot de eerste keer data binnen is */
+  readonly loading = signal(true);
+  /** Foutmelding als n8n niet bereikbaar is */
+  readonly error = signal<string | null>(null);
 
-  private tick(): void {
-    this._groups.update(groups =>
-      groups.map(group => {
-        const index = activeGameIndex(group);
-        if (index === -1) {
-          return group;
-        }
-        return {
-          ...group,
-          games: group.games.map((g, i) => (i === index ? { ...g, time: g.time + 1 } : g))
-        };
-      })
-    );
-  }
+  /** Huidige tijd (ms), tikt elke seconde zodat lopende games live optellen */
+  readonly now = signal(Date.now());
 
-  addGame(name: string, description: string): void {
-    const id = Math.max(0, ...this._games().map(g => g.id)) + 1;
-    this._games.update(games => [...games, { id, name, description }]);
-  }
+  readonly gameById = computed(() => new Map(this._games().map(g => [g.id, g])));
 
-  /** Aantal groepen per game */
+  /** Aantal groepen per game-id */
   readonly gameUsage = computed(() => {
-    const usage = new Map<string, number>();
+    const usage = new Map<number, number>();
     for (const group of this._groups()) {
       for (const game of group.games) {
-        usage.set(game.name, (usage.get(game.name) ?? 0) + 1);
+        usage.set(game.gameId, (usage.get(game.gameId) ?? 0) + 1);
       }
     }
     return usage;
   });
 
-  addGroup(input: GroupInput): void {
-    const id = Math.max(0, ...this._groups().map(g => g.id)) + 1;
-    const group: Group = {
-      id,
-      name: input.name,
-      members: [...input.members],
-      games: input.gameNames.map(name => ({ name, time: 0, completed: false }))
-    };
-    this._groups.update(groups => [...groups, group]);
+  constructor() {
+    this.refresh();
+    const clock = setInterval(() => this.now.set(Date.now()), 1000);
+    const poll = setInterval(() => this.refresh(), POLL_INTERVAL_MS);
+    inject(DestroyRef).onDestroy(() => {
+      clearInterval(clock);
+      clearInterval(poll);
+    });
   }
 
-  /** Werkt een groep bij; bestaande games houden hun tijd en status. */
-  updateGroup(groupId: number, input: GroupInput): void {
-    this._groups.update(groups =>
-      groups.map(group => {
-        if (group.id !== groupId) {
-          return group;
-        }
-        return {
-          ...group,
-          name: input.name,
-          members: [...input.members],
-          games: input.gameNames.map(
-            name => group.games.find(g => g.name === name) ?? { name, time: 0, completed: false }
-          )
-        };
-      })
-    );
+  gameName(gameId: number): string {
+    return this.gameById().get(gameId)?.name ?? 'Onbekende game';
   }
 
-  setGameCompleted(groupId: number, gameName: string, completed: boolean): void {
-    this._groups.update(groups =>
-      groups.map(group =>
-        group.id !== groupId
-          ? group
-          : {
-              ...group,
-              games: group.games.map(g => (g.name === gameName ? { ...g, completed } : g))
-            }
-      )
-    );
+  /** Haalt games en groepen opnieuw op bij n8n. */
+  async refresh(): Promise<void> {
+    try {
+      const [games, groups] = await Promise.all([
+        firstValueFrom(this.http.get<{ games: Game[] }>(`${API_BASE_URL}/games`)),
+        firstValueFrom(this.http.get<{ groups: Group[] }>(`${API_BASE_URL}/groups`))
+      ]);
+      this._games.set(games.games ?? []);
+      this._groups.set(groups.groups ?? []);
+      this.error.set(null);
+    } catch (err) {
+      this.error.set(this.describeError(err));
+    } finally {
+      this.loading.set(false);
+    }
   }
 
-  removeGroup(groupId: number): void {
-    this._groups.update(groups => groups.filter(g => g.id !== groupId));
+  addGame(name: string, description: string): Promise<void> {
+    return this.post('/games', { name, description });
+  }
+
+  addGroup(input: GroupInput): Promise<void> {
+    return this.post('/groups', input);
+  }
+
+  updateGroup(id: number, input: GroupInput): Promise<void> {
+    return this.post('/groups/update', { id, ...input });
+  }
+
+  removeGroup(id: number): Promise<void> {
+    return this.post('/groups/delete', { id });
+  }
+
+  setGameCompleted(groupId: number, gameId: number, completed: boolean): Promise<void> {
+    return this.post('/game-status', { groupId, gameId, completed });
+  }
+
+  /** POST naar n8n en daarna alles opnieuw ophalen. Gooit een Error met leesbare tekst bij falen. */
+  private async post(path: string, body: unknown): Promise<void> {
+    try {
+      await firstValueFrom(this.http.post(`${API_BASE_URL}${path}`, body));
+    } catch (err) {
+      throw new Error(this.describeError(err));
+    }
+    await this.refresh();
+  }
+
+  private describeError(err: unknown): string {
+    const status = (err as { status?: number })?.status;
+    if (status === 0) {
+      return 'Kan n8n niet bereiken. Draait n8n en staan de workflows op actief?';
+    }
+    if (status === 404) {
+      return 'Webhook niet gevonden (404). Is de workflow actief en klopt het pad?';
+    }
+    if (status) {
+      return `n8n gaf een fout terug (status ${status}).`;
+    }
+    return 'Er ging iets mis bij het verbinden met n8n.';
   }
 }

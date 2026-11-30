@@ -20,11 +20,24 @@
             @for (col of gameColumns(); track col) {
               <td class="game-col">
                 @if (group.games[col]; as game) {
-                  <button type="button" class="game" [class.done]="game.completed" [class.todo]="!game.completed" [class.running]="col === activeGameIndex(group)" [title]="game.completed ? 'Klik om op niet klaar te zetten' : 'Klik om op klaar te zetten'" (click)="askToggle(group, game)">
+                  <button
+                    type="button"
+                    class="game"
+                    [class.done]="game.completed"
+                    [class.todo]="!game.completed"
+                    [class.running]="col === activeGameIndex(group)"
+                    [title]="game.completed ? 'Klik om op niet klaar te zetten' : 'Klik om op klaar te zetten'"
+                    (click)="askToggle(group, game)"
+                  >
                     <span class="status-dot"></span>
                     <div>
-                      <span class="game-name">{{ game.name }}</span>
-                      <span class="game-time">{{ formatTime(game.time) }}@if (col === activeGameIndex(group)) { <span class="running-label">· loopt</span> }</span>
+                      <span class="game-name">{{ gameName(game.gameId) }}</span>
+                      <span class="game-time">
+                        {{ formatTime(gameTime(game)) }}
+                        @if (col === activeGameIndex(group)) {
+                          <span class="running-label">· loopt</span>
+                        }
+                      </span>
                     </div>
                   </button>
                 }
@@ -41,6 +54,12 @@
               <span class="total">{{ formatTime(totalTime(group)) }}</span>
             </td>
           </tr>
+        } @empty {
+          <tr>
+            <td class="empty-row" [attr.colspan]="gameColumns().length + 3">
+              {{ loading() ? 'Laden…' : 'Nog geen groepen' }}
+            </td>
+          </tr>
         }
       </tbody>
     </table>
@@ -50,7 +69,7 @@
 @if (pendingToggle(); as pending) {
   <app-confirm-dialog
     [title]="pending.game.completed ? 'Game op niet klaar zetten?' : 'Game op klaar zetten?'"
-    [message]="'Wil je ' + pending.game.name + ' van ' + pending.group.name + (pending.game.completed ? ' weer op niet klaar zetten?' : ' op klaar zetten?')"
+    [message]="'Wil je ' + gameName(pending.game.gameId) + ' van ' + pending.group.name + (pending.game.completed ? ' weer op niet klaar zetten?' : ' op klaar zetten?')"
     [confirmLabel]="pending.game.completed ? 'Niet klaar' : 'Klaar'"
     [variant]="pending.game.completed ? 'danger' : 'success'"
     (confirmed)="confirmToggle()"

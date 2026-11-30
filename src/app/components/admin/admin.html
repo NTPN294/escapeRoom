@@ -28,8 +28,8 @@
                     <button type="button" class="game" [class.done]="game.completed" [class.todo]="!game.completed" [class.running]="col === activeGameIndex(group)" [title]="game.completed ? 'Klik om op niet klaar te zetten' : 'Klik om op klaar te zetten'" (click)="askToggle(group, game)">
                       <span class="status-dot"></span>
                       <div>
-                        <span class="game-name">{{ game.name }}</span>
-                        <span class="game-time">{{ formatTime(game.time) }}@if (col === activeGameIndex(group)) { <span class="running-label">· loopt</span> }</span>
+                        <span class="game-name">{{ gameName(game.gameId) }}</span>
+                        <span class="game-time">{{ formatTime(gameTime(game)) }}@if (col === activeGameIndex(group)) { <span class="running-label">· loopt</span> }</span>
                       </div>
                     </button>
                   }
@@ -52,7 +52,7 @@
             </tr>
           } @empty {
             <tr>
-              <td class="empty-row" [attr.colspan]="gameColumns().length + 4">Nog geen groepen</td>
+              <td class="empty-row" [attr.colspan]="gameColumns().length + 4">{{ loading() ? 'Laden…' : 'Nog geen groepen' }}</td>
             </tr>
           }
         </tbody>
@@ -70,7 +70,7 @@
         <div class="card game-card">
           <h3>{{ game.name }}</h3>
           <p>{{ game.description }}</p>
-          @let count = gameUsage().get(game.name) ?? 0;
+          @let count = gameUsage().get(game.id) ?? 0;
           <span class="usage">{{ count }} {{ count === 1 ? 'groep' : 'groepen' }}</span>
         </div>
       }
@@ -126,7 +126,7 @@
                 >
                   <span class="drag-handle" aria-hidden="true">⋮⋮</span>
                   <span class="game-index">Game {{ i + 1 }}</span>
-                  <span class="game-list-name">{{ game }}</span>
+                  <span class="game-list-name">{{ gameName(game) }}</span>
                   <button type="button" class="remove" aria-label="Game verwijderen" (click)="removeGame(game)">×</button>
                 </li>
               }
@@ -152,9 +152,9 @@
                 />
                 <ul>
                   @for (game of filteredGames(); track game.id) {
-                    @let added = formGames().includes(game.name);
+                    @let added = formGames().includes(game.id);
                     <li>
-                      <button type="button" [disabled]="added" (click)="addGame(game.name)">
+                      <button type="button" [disabled]="added" (click)="addGame(game.id)">
                         <span>{{ game.name }}</span>
                         @if (added) {
                           <span class="added">✓ Toegevoegd</span>
@@ -172,9 +172,12 @@
       </div>
 
       <div class="modal-footer">
+        @if (saveError()) {
+          <span class="error footer-error">{{ saveError() }}</span>
+        }
         <button type="button" class="btn btn-ghost" (click)="closePopup()">Annuleren</button>
-        <button type="button" class="btn btn-primary" [disabled]="!formName().trim()" (click)="save()">
-          {{ editingId() === null ? 'Groep toevoegen' : 'Opslaan' }}
+        <button type="button" class="btn btn-primary" [disabled]="!formName().trim() || saving()" (click)="save()">
+          {{ saving() ? 'Opslaan…' : editingId() === null ? 'Groep toevoegen' : 'Opslaan' }}
         </button>
       </div>
     </div>
@@ -216,14 +219,17 @@
       </div>
 
       <div class="modal-footer">
+        @if (saveError()) {
+          <span class="error footer-error">{{ saveError() }}</span>
+        }
         <button type="button" class="btn btn-ghost" (click)="closeGamePopup()">Annuleren</button>
         <button
           type="button"
           class="btn btn-primary"
-          [disabled]="!gameFormName().trim() || gameNameTaken()"
+          [disabled]="!gameFormName().trim() || gameNameTaken() || saving()"
           (click)="saveGame()"
         >
-          Game toevoegen
+          {{ saving() ? 'Opslaan…' : 'Game toevoegen' }}
         </button>
       </div>
     </div>
@@ -233,7 +239,7 @@
 @if (pendingToggle(); as pending) {
   <app-confirm-dialog
     [title]="pending.game.completed ? 'Game op niet klaar zetten?' : 'Game op klaar zetten?'"
-    [message]="'Wil je ' + pending.game.name + ' van ' + pending.group.name + (pending.game.completed ? ' weer op niet klaar zetten?' : ' op klaar zetten?')"
+    [message]="'Wil je ' + gameName(pending.game.gameId) + ' van ' + pending.group.name + (pending.game.completed ? ' weer op niet klaar zetten?' : ' op klaar zetten?')"
     [confirmLabel]="pending.game.completed ? 'Niet klaar' : 'Klaar'"
     [variant]="pending.game.completed ? 'danger' : 'success'"
     (confirmed)="confirmToggle()"

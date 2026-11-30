@@ -1,8 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { Game, Group } from '../../../sampledata/groups';
+import { Group, GroupGame } from '../../models';
 import { GroupService } from '../../services/group.service';
 import { ConfirmDialog } from '../confirm-dialog/confirm-dialog';
-import { activeGameIndex, formatTime, gameColumnIndexes, totalTime } from '../../shared/time';
+import { activeGameIndex, formatTime, gameColumnIndexes, gameSeconds, totalSeconds } from '../../shared/time';
 
 @Component({
   selector: 'app-home',
@@ -14,24 +14,41 @@ export class Home {
   private readonly groupService = inject(GroupService);
 
   protected readonly groups = this.groupService.groups;
+  protected readonly loading = this.groupService.loading;
   protected readonly gameColumns = computed(() => gameColumnIndexes(this.groups()));
 
-  protected readonly totalTime = totalTime;
   protected readonly formatTime = formatTime;
   protected readonly activeGameIndex = activeGameIndex;
 
-  // Game op klaar / niet klaar zetten (met bevestiging)
-  protected readonly pendingToggle = signal<{ group: Group; game: Game } | null>(null);
+  protected gameName(gameId: number): string {
+    return this.groupService.gameName(gameId);
+  }
 
-  protected askToggle(group: Group, game: Game): void {
+  protected gameTime(game: GroupGame): number {
+    return gameSeconds(game, this.groupService.now());
+  }
+
+  protected totalTime(group: Group): number {
+    return totalSeconds(group, this.groupService.now());
+  }
+
+  // Game op klaar / niet klaar zetten (met bevestiging)
+  protected readonly pendingToggle = signal<{ group: Group; game: GroupGame } | null>(null);
+
+  protected askToggle(group: Group, game: GroupGame): void {
     this.pendingToggle.set({ group, game });
   }
 
-  protected confirmToggle(): void {
+  protected async confirmToggle(): Promise<void> {
     const pending = this.pendingToggle();
-    if (pending) {
-      this.groupService.setGameCompleted(pending.group.id, pending.game.name, !pending.game.completed);
-    }
     this.pendingToggle.set(null);
+    if (!pending) {
+      return;
+    }
+    try {
+      await this.groupService.setGameCompleted(pending.group.id, pending.game.gameId, !pending.game.completed);
+    } catch (err) {
+      this.groupService.error.set((err as Error).message);
+    }
   }
 }

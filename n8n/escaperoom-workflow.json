@@ -1,0 +1,919 @@
+{
+  "name": "Escaperoom API",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "escaperoom/games",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "GET games",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "ca7894ad-6c48-4ed1-9889-25137ccf42fd",
+      "id": "3f9e78ac-9b07-409d-840e-50f00e37a7e6",
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "CAXA9ykEhtP1WUjG"
+        },
+        "returnAll": true
+      },
+      "name": "Get games",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "alwaysOutputData": true,
+      "id": "e6a84e36-e3d5-4142-815b-5a8088ac888c",
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const games = $input.all()\n  .filter(i => i.json.id)\n  .map(i => ({ id: i.json.id, name: i.json.name, description: i.json.description || '' }));\nreturn [{ json: { games } }];"
+      },
+      "name": "Format games",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "19f2e0f9-fda8-4fea-adee-bd8c130305f5",
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      },
+      "name": "Respond GET games",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "id": "a85d4066-0b63-4b38-8c2c-652ac32d8748",
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "escaperoom/games",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "POST games",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "2c87e063-4ddc-4ab9-8048-e4f9760056ec",
+      "id": "65fc59a4-01d3-4871-9969-f126f5a877ec",
+      "position": [
+        0,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "CAXA9ykEhtP1WUjG"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $json.body.name }}",
+            "description": "={{ $json.body.description }}"
+          },
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": false,
+              "removed": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Insert game",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "id": "a3fd9a48-8d21-4998-b534-c6ee47b6a03f",
+      "position": [
+        260,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      },
+      "name": "Respond POST games",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "id": "1c9b4e9c-3f62-433b-af35-5ba62cc00882",
+      "position": [
+        520,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "escaperoom/groups",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "GET groups",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "2ad84562-89c8-4dea-b070-6bd51c142425",
+      "id": "9a06d29d-4bb2-4327-a842-c9454f531ed4",
+      "position": [
+        0,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "lF1RIVRjKQe6Wx0R"
+        },
+        "returnAll": true
+      },
+      "name": "Get groups",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "alwaysOutputData": true,
+      "id": "905f06e6-f104-4e99-87de-9565654ac17b",
+      "position": [
+        260,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const groups = $input.all()\n  .filter(i => i.json.id)\n  .map(i => ({\n    id: i.json.id,\n    name: i.json.name,\n    members: JSON.parse(i.json.members || '[]'),\n    games: JSON.parse(i.json.games || '[]'),\n  }));\nreturn [{ json: { groups } }];"
+      },
+      "name": "Format groups",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "03f1faab-bcf7-499d-ac11-2ce490cb2d23",
+      "position": [
+        520,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      },
+      "name": "Respond GET groups",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "id": "e2e6f7fa-eda9-4732-b19f-0b3702702ca4",
+      "position": [
+        780,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "escaperoom/groups",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "POST groups",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "896467cc-0648-4c31-9bb5-9d12485db6f0",
+      "id": "2ac8dcf6-726c-4081-83ab-7bbf6df27d74",
+      "position": [
+        0,
+        660
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body;\nconst now = new Date().toISOString();\nconst games = (body.gameIds || []).map((gameId, i) => ({\n  gameId,\n  completed: false,\n  timeSpent: 0,\n  startedAt: i === 0 ? now : null, // Game 1 begint meteen te lopen\n}));\nreturn [{ json: {\n  name: body.name,\n  members: JSON.stringify(body.members || []),\n  games: JSON.stringify(games),\n} }];"
+      },
+      "name": "Build new group",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "cb977228-5919-4671-98f6-21b5c4b6938a",
+      "position": [
+        260,
+        660
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "lF1RIVRjKQe6Wx0R"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $json.name }}",
+            "members": "={{ $json.members }}",
+            "games": "={{ $json.games }}"
+          },
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "members",
+              "displayName": "members",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "games",
+              "displayName": "games",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": false,
+              "removed": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Insert group",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "id": "edfd44c7-39ba-472e-8d91-8148ccff16eb",
+      "position": [
+        520,
+        660
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      },
+      "name": "Respond POST groups",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "id": "92fc842a-a388-4780-b9df-a3f0ecd33d7f",
+      "position": [
+        780,
+        660
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "escaperoom/groups/update",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "POST groups update",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "39116089-acec-42e9-ab79-1f9225044970",
+      "id": "e5ffdf78-ebbd-40c8-ac0c-a46a6ea06ab8",
+      "position": [
+        0,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "lF1RIVRjKQe6Wx0R"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.body.id }}"
+            }
+          ]
+        }
+      },
+      "name": "Get group (update)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "alwaysOutputData": true,
+      "id": "0de88144-2bd2-466c-9b71-6a148e1e74b0",
+      "position": [
+        260,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Stopt alle lopende games (tijd optellen) en start de eerste game die nog niet klaar is.\nfunction recalc(games, now) {\n  for (const g of games) {\n    if (g.startedAt) {\n      g.timeSpent = (g.timeSpent || 0) + Math.max(0, (now - new Date(g.startedAt)) / 1000);\n      g.startedAt = null;\n    }\n  }\n  const next = games.find(g => !g.completed);\n  if (next) next.startedAt = now.toISOString();\n  return games;\n}\n\nconst body = $('POST groups update').first().json.body;\nconst row = $input.first().json;\nif (!row.id) throw new Error('Groep niet gevonden');\nconst old = JSON.parse(row.games || '[]');\n\n// Bestaande games houden hun tijd en status, nieuwe beginnen op 0\nconst games = (body.gameIds || []).map(gameId =>\n  old.find(g => g.gameId === gameId) ?? { gameId, completed: false, timeSpent: 0, startedAt: null }\n);\nrecalc(games, new Date());\n\nreturn [{ json: {\n  id: row.id,\n  name: body.name,\n  members: JSON.stringify(body.members || []),\n  games: JSON.stringify(games),\n} }];"
+      },
+      "name": "Merge group update",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "26fe412a-b405-483d-8741-1978c6f954f7",
+      "position": [
+        520,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "lF1RIVRjKQe6Wx0R"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $json.name }}",
+            "members": "={{ $json.members }}",
+            "games": "={{ $json.games }}"
+          },
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "members",
+              "displayName": "members",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "games",
+              "displayName": "games",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": false,
+              "removed": false
+            }
+          ]
+        },
+        "options": {},
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        }
+      },
+      "name": "Update group",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "alwaysOutputData": true,
+      "id": "39d57df7-e9c4-4b78-859c-5968b4206ac7",
+      "position": [
+        780,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      },
+      "name": "Respond groups update",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "id": "02c46c34-81e5-4c5b-b010-973d81c3804b",
+      "position": [
+        1040,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "escaperoom/groups/delete",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "POST groups delete",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "799bc6a9-f1c2-41cc-8684-2647e4821c70",
+      "id": "d8372a8b-e5cd-443f-827d-aaba88d36631",
+      "position": [
+        0,
+        1100
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "lF1RIVRjKQe6Wx0R"
+        },
+        "options": {},
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.body.id }}"
+            }
+          ]
+        }
+      },
+      "name": "Delete group",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "alwaysOutputData": true,
+      "id": "dcfe195f-d434-44fa-8c5a-ffe34b6f1490",
+      "position": [
+        260,
+        1100
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      },
+      "name": "Respond groups delete",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "id": "973d776b-8a81-4359-9729-db729497aee6",
+      "position": [
+        520,
+        1100
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "escaperoom/game-status",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "POST game-status",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "8c39c7ef-75cd-40c3-af7a-8526402d41ca",
+      "id": "ee097640-f3c1-4925-ad50-1bb0c47242a9",
+      "position": [
+        0,
+        1320
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "lF1RIVRjKQe6Wx0R"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.body.groupId }}"
+            }
+          ]
+        }
+      },
+      "name": "Get group (status)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "alwaysOutputData": true,
+      "id": "c034ab7e-ad70-4515-bd20-5fdebc8b8a5f",
+      "position": [
+        260,
+        1320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Stopt alle lopende games (tijd optellen) en start de eerste game die nog niet klaar is.\nfunction recalc(games, now) {\n  for (const g of games) {\n    if (g.startedAt) {\n      g.timeSpent = (g.timeSpent || 0) + Math.max(0, (now - new Date(g.startedAt)) / 1000);\n      g.startedAt = null;\n    }\n  }\n  const next = games.find(g => !g.completed);\n  if (next) next.startedAt = now.toISOString();\n  return games;\n}\n\nconst body = $('POST game-status').first().json.body;\nconst row = $input.first().json;\nif (!row.id) throw new Error('Groep niet gevonden');\n\nconst games = JSON.parse(row.games || '[]');\n// Geen gameId meegegeven? Dan de game die nu loopt.\nconst game = body.gameId != null\n  ? games.find(g => g.gameId === Number(body.gameId))\n  : games.find(g => g.startedAt);\nif (!game) throw new Error('Game niet gevonden in deze groep');\n\ngame.completed = body.completed !== false;\nrecalc(games, new Date());\n\nreturn [{ json: {\n  id: row.id,\n  name: row.name,\n  members: row.members,\n  games: JSON.stringify(games),\n} }];"
+      },
+      "name": "Set game status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "a49007ce-bb1c-430a-939a-fa1ab7c88e19",
+      "position": [
+        520,
+        1320
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "lF1RIVRjKQe6Wx0R"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $json.name }}",
+            "members": "={{ $json.members }}",
+            "games": "={{ $json.games }}"
+          },
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "members",
+              "displayName": "members",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "games",
+              "displayName": "games",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": false,
+              "removed": false
+            }
+          ]
+        },
+        "options": {},
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        }
+      },
+      "name": "Update game status",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "alwaysOutputData": true,
+      "id": "82f34901-4133-4fcb-a584-e7f8b48459e0",
+      "position": [
+        780,
+        1320
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      },
+      "name": "Respond game-status",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "id": "bed318ca-8903-46e5-8468-097d76a3ba45",
+      "position": [
+        1040,
+        1320
+      ]
+    }
+  ],
+  "connections": {
+    "GET games": {
+      "main": [
+        [
+          {
+            "node": "Get games",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get games": {
+      "main": [
+        [
+          {
+            "node": "Format games",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format games": {
+      "main": [
+        [
+          {
+            "node": "Respond GET games",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST games": {
+      "main": [
+        [
+          {
+            "node": "Insert game",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert game": {
+      "main": [
+        [
+          {
+            "node": "Respond POST games",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET groups": {
+      "main": [
+        [
+          {
+            "node": "Get groups",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get groups": {
+      "main": [
+        [
+          {
+            "node": "Format groups",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format groups": {
+      "main": [
+        [
+          {
+            "node": "Respond GET groups",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST groups": {
+      "main": [
+        [
+          {
+            "node": "Build new group",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build new group": {
+      "main": [
+        [
+          {
+            "node": "Insert group",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert group": {
+      "main": [
+        [
+          {
+            "node": "Respond POST groups",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST groups update": {
+      "main": [
+        [
+          {
+            "node": "Get group (update)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get group (update)": {
+      "main": [
+        [
+          {
+            "node": "Merge group update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge group update": {
+      "main": [
+        [
+          {
+            "node": "Update group",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update group": {
+      "main": [
+        [
+          {
+            "node": "Respond groups update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST groups delete": {
+      "main": [
+        [
+          {
+            "node": "Delete group",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete group": {
+      "main": [
+        [
+          {
+            "node": "Respond groups delete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST game-status": {
+      "main": [
+        [
+          {
+            "node": "Get group (status)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get group (status)": {
+      "main": [
+        [
+          {
+            "node": "Set game status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set game status": {
+      "main": [
+        [
+          {
+            "node": "Update game status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update game status": {
+      "main": [
+        [
+          {
+            "node": "Respond game-status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

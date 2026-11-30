@@ -1,5 +1,11 @@
 <app-navbar />
 
 <main>
+  @if (groupService.error(); as error) {
+    <div class="error-banner" role="alert">
+      <span>{{ error }}</span>
+      <button type="button" (click)="groupService.refresh()">Opnieuw proberen</button>
+    </div>
+  }
   <router-outlet />
 </main>

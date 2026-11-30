@@ -1,8 +1,8 @@
 import { Component, ElementRef, HostListener, computed, effect, inject, signal, viewChild } from '@angular/core';
-import { Game, Group } from '../../../sampledata/groups';
+import { Group, GroupGame } from '../../models';
 import { GroupService } from '../../services/group.service';
 import { ConfirmDialog } from '../confirm-dialog/confirm-dialog';
-import { activeGameIndex, formatTime, gameColumnIndexes, totalTime } from '../../shared/time';
+import { activeGameIndex, formatTime, gameColumnIndexes, gameSeconds, totalSeconds } from '../../shared/time';
 
 @Component({
   selector: 'app-admin',
@@ -15,36 +15,55 @@ export class Admin {
 
   protected readonly groups = this.groupService.groups;
   protected readonly games = this.groupService.games;
+  protected readonly loading = this.groupService.loading;
   protected readonly gameUsage = this.groupService.gameUsage;
   protected readonly gameColumns = computed(() => gameColumnIndexes(this.groups()));
 
-  protected readonly totalTime = totalTime;
   protected readonly formatTime = formatTime;
   protected readonly activeGameIndex = activeGameIndex;
 
-  // Popup
+  protected gameName(gameId: number): string {
+    return this.groupService.gameName(gameId);
+  }
+
+  protected gameTime(game: GroupGame): number {
+    return gameSeconds(game, this.groupService.now());
+  }
+
+  protected totalTime(group: Group): number {
+    return totalSeconds(group, this.groupService.now());
+  }
+
+  // Popup: groep toevoegen / bewerken
   protected readonly popupOpen = signal(false);
   /** null = nieuwe groep, anders het id van de groep die bewerkt wordt */
   protected readonly editingId = signal<number | null>(null);
   protected readonly formName = signal('');
   protected readonly formMembers = signal<string[]>([]);
-  protected readonly formGames = signal<string[]>([]);
+  /** Game-ids in volgorde (bovenste = Game 1) */
+  protected readonly formGames = signal<number[]>([]);
+  protected readonly saving = signal(false);
+  protected readonly saveError = signal<string | null>(null);
 
   protected openNew(): void {
     this.editingId.set(null);
     this.formName.set('');
     this.formMembers.set([]);
     this.formGames.set([]);
-    this.gameMenuOpen.set(false);
-    this.popupOpen.set(true);
+    this.openGroupPopup();
   }
 
   protected openEdit(group: Group): void {
     this.editingId.set(group.id);
     this.formName.set(group.name);
     this.formMembers.set([...group.members]);
-    this.formGames.set(group.games.map(g => g.name));
+    this.formGames.set(group.games.map(g => g.gameId));
+    this.openGroupPopup();
+  }
+
+  private openGroupPopup(): void {
     this.gameMenuOpen.set(false);
+    this.saveError.set(null);
     this.popupOpen.set(true);
   }
 
@@ -54,43 +73,10 @@ export class Admin {
 
   @HostListener('document:keydown.escape')
   protected closeAllPopups(): void {
-    this.closePopup();
-    this.closeGamePopup();
-  }
-
-  // Popup: nieuwe game
-  protected readonly gamePopupOpen = signal(false);
-  protected readonly gameFormName = signal('');
-  protected readonly gameFormDescription = signal('');
-  protected readonly gameNameTaken = computed(() => {
-    const name = this.gameFormName().trim().toLowerCase();
-    return !!name && this.games().some(g => g.name.toLowerCase() === name);
-  });
-
-  protected openNewGame(): void {
-    this.gameFormName.set('');
-    this.gameFormDescription.set('');
-    this.gamePopupOpen.set(true);
-  }
-
-  protected closeGamePopup(): void {
-    this.gamePopupOpen.set(false);
-  }
-
-  protected onGameNameInput(event: Event): void {
-    this.gameFormName.set((event.target as HTMLInputElement).value);
-  }
-
-  protected onGameDescriptionInput(event: Event): void {
-    this.gameFormDescription.set((event.target as HTMLTextAreaElement).value);
-  }
-
-  protected saveGame(): void {
-    const name = this.gameFormName().trim();
-    if (!name || this.gameNameTaken()) {
+    if (this.saving()) {
       return;
     }
-    this.groupService.addGame(name, this.gameFormDescription().trim());
+    this.closePopup();
     this.closeGamePopup();
   }
 
@@ -135,15 +121,15 @@ export class Admin {
     this.gameSearch.set((event.target as HTMLInputElement).value);
   }
 
-  protected addGame(gameName: string): void {
-    if (!this.formGames().includes(gameName)) {
-      this.formGames.update(games => [...games, gameName]);
+  protected addGame(gameId: number): void {
+    if (!this.formGames().includes(gameId)) {
+      this.formGames.update(games => [...games, gameId]);
     }
     this.gameMenuOpen.set(false);
   }
 
-  protected removeGame(gameName: string): void {
-    this.formGames.update(games => games.filter(g => g !== gameName));
+  protected removeGame(gameId: number): void {
+    this.formGames.update(games => games.filter(g => g !== gameId));
   }
 
   // Slepen om de volgorde te wijzigen (bovenste = Game 1)
@@ -182,39 +168,102 @@ export class Admin {
     this.dragOverIndex.set(null);
   }
 
-  protected save(): void {
+  protected async save(): Promise<void> {
     const name = this.formName().trim();
-    if (!name) {
+    if (!name || this.saving()) {
       return;
     }
-    const input = { name, members: this.formMembers(), gameNames: this.formGames() };
+    const input = { name, members: this.formMembers(), gameIds: this.formGames() };
     const id = this.editingId();
-    if (id === null) {
-      this.groupService.addGroup(input);
-    } else {
-      this.groupService.updateGroup(id, input);
+    this.saving.set(true);
+    this.saveError.set(null);
+    try {
+      if (id === null) {
+        await this.groupService.addGroup(input);
+      } else {
+        await this.groupService.updateGroup(id, input);
+      }
+      this.closePopup();
+    } catch (err) {
+      this.saveError.set((err as Error).message);
+    } finally {
+      this.saving.set(false);
     }
-    this.closePopup();
   }
 
-  protected removeGroup(group: Group): void {
-    if (confirm(`Weet je zeker dat je ${group.name} wilt verwijderen?`)) {
-      this.groupService.removeGroup(group.id);
+  protected async removeGroup(group: Group): Promise<void> {
+    if (!confirm(`Weet je zeker dat je ${group.name} wilt verwijderen?`)) {
+      return;
+    }
+    try {
+      await this.groupService.removeGroup(group.id);
+    } catch (err) {
+      this.groupService.error.set((err as Error).message);
+    }
+  }
+
+  // Popup: nieuwe game
+  protected readonly gamePopupOpen = signal(false);
+  protected readonly gameFormName = signal('');
+  protected readonly gameFormDescription = signal('');
+  protected readonly gameNameTaken = computed(() => {
+    const name = this.gameFormName().trim().toLowerCase();
+    return !!name && this.games().some(g => g.name.toLowerCase() === name);
+  });
+
+  protected openNewGame(): void {
+    this.gameFormName.set('');
+    this.gameFormDescription.set('');
+    this.saveError.set(null);
+    this.gamePopupOpen.set(true);
+  }
+
+  protected closeGamePopup(): void {
+    this.gamePopupOpen.set(false);
+  }
+
+  protected onGameNameInput(event: Event): void {
+    this.gameFormName.set((event.target as HTMLInputElement).value);
+  }
+
+  protected onGameDescriptionInput(event: Event): void {
+    this.gameFormDescription.set((event.target as HTMLTextAreaElement).value);
+  }
+
+  protected async saveGame(): Promise<void> {
+    const name = this.gameFormName().trim();
+    if (!name || this.gameNameTaken() || this.saving()) {
+      return;
+    }
+    this.saving.set(true);
+    this.saveError.set(null);
+    try {
+      await this.groupService.addGame(name, this.gameFormDescription().trim());
+      this.closeGamePopup();
+    } catch (err) {
+      this.saveError.set((err as Error).message);
+    } finally {
+      this.saving.set(false);
     }
   }
 
   // Game op klaar / niet klaar zetten (met bevestiging)
-  protected readonly pendingToggle = signal<{ group: Group; game: Game } | null>(null);
+  protected readonly pendingToggle = signal<{ group: Group; game: GroupGame } | null>(null);
 
-  protected askToggle(group: Group, game: Game): void {
+  protected askToggle(group: Group, game: GroupGame): void {
     this.pendingToggle.set({ group, game });
   }
 
-  protected confirmToggle(): void {
+  protected async confirmToggle(): Promise<void> {
     const pending = this.pendingToggle();
-    if (pending) {
-      this.groupService.setGameCompleted(pending.group.id, pending.game.name, !pending.game.completed);
-    }
     this.pendingToggle.set(null);
+    if (!pending) {
+      return;
+    }
+    try {
+      await this.groupService.setGameCompleted(pending.group.id, pending.game.gameId, !pending.game.completed);
+    } catch (err) {
+      this.groupService.error.set((err as Error).message);
+    }
   }
 }
