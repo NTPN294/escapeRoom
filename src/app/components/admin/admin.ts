@@ -54,13 +54,51 @@ export class Admin {
   }
 
   protected async copyLink(gameId: number): Promise<void> {
-    await navigator.clipboard.writeText(this.completeLink(gameId));
+    const ok = await this.copyToClipboard(this.completeLink(gameId));
+    if (!ok) {
+      return;
+    }
     this.copiedGameId.set(gameId);
     setTimeout(() => {
       if (this.copiedGameId() === gameId) {
         this.copiedGameId.set(null);
       }
     }, 2000);
+  }
+
+  /**
+   * navigator.clipboard bestaat alleen op https of localhost. Draait de site via
+   * http://<ip>, dan valt dit terug op een verborgen textarea + execCommand('copy').
+   */
+  private async copyToClipboard(text: string): Promise<boolean> {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // door naar de fallback
+      }
+    }
+
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch {
+      ok = false;
+    }
+    document.body.removeChild(textarea);
+
+    if (!ok) {
+      window.prompt('Kopiëren lukt niet automatisch, kopieer de link hier:', text);
+    }
+    return ok;
   }
 
   // Popup: groep toevoegen / bewerken
