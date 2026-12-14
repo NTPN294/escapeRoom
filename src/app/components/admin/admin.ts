@@ -1,6 +1,6 @@
 import { Component, ElementRef, HostListener, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { N8N_PUBLIC_URL } from '../../api.config';
-import { Group, GroupGame } from '../../models';
+import { Game, Group, GroupGame } from '../../models';
 import { GroupService } from '../../services/group.service';
 import { ConfirmDialog } from '../confirm-dialog/confirm-dialog';
 import {
@@ -311,6 +311,22 @@ export class Admin {
       this.saveError.set((err as Error).message);
     } finally {
       this.saving.set(false);
+    }
+  }
+
+  // Game verwijderen (met bevestiging)
+  protected readonly pendingGameDelete = signal<Game | null>(null);
+
+  protected async confirmDeleteGame(): Promise<void> {
+    const game = this.pendingGameDelete();
+    this.pendingGameDelete.set(null);
+    if (!game) {
+      return;
+    }
+    try {
+      await this.groupService.deleteGame(game.id);
+    } catch (err) {
+      this.groupService.error.set((err as Error).message);
     }
   }
 

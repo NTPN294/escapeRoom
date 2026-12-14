@@ -69,7 +69,12 @@ h3 {
 .game-card-meta {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.4rem;
+}
+
+.delete-game {
+  margin-left: auto;
 }
 
 .occupied,

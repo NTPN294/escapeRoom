@@ -85,6 +85,11 @@ export class GroupService {
     return this.post('/games', { name, description });
   }
 
+  /** Verwijdert de game en haalt hem ook uit alle groepen die hem hadden. */
+  deleteGame(id: number): Promise<void> {
+    return this.post('/games/delete', { id });
+  }
+
   addGroup(input: GroupInput): Promise<void> {
     return this.post('/groups', input);
   }

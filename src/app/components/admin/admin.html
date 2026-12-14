@@ -93,6 +93,7 @@
             } @else {
               <span class="free">Vrij</span>
             }
+            <button type="button" class="btn btn-ghost btn-small danger delete-game" (click)="pendingGameDelete.set(game)">Verwijderen</button>
           </div>
 
           <div class="complete-link">
@@ -276,5 +277,17 @@
     [variant]="pending.game.completed ? 'danger' : 'success'"
     (confirmed)="confirmToggle()"
     (cancelled)="pendingToggle.set(null)"
+  />
+}
+
+@if (pendingGameDelete(); as game) {
+  @let count = gameUsage().get(game.id) ?? 0;
+  <app-confirm-dialog
+    title="Game verwijderen?"
+    [message]="'Wil je ' + game.name + ' verwijderen?' + (count ? ' Hij wordt ook uit ' + count + (count === 1 ? ' groep' : ' groepen') + ' gehaald, inclusief de tijd die daar al op stond.' : '')"
+    confirmLabel="Verwijderen"
+    variant="danger"
+    (confirmed)="confirmDeleteGame()"
+    (cancelled)="pendingGameDelete.set(null)"
   />
 }

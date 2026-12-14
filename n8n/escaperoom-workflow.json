@@ -1041,6 +1041,181 @@
         1040,
         1540
       ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "escaperoom/games/delete",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "POST games delete",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "1838693a-f1b9-4e94-8c55-bc1ea2ddac11",
+      "id": "9786710e-6ee7-41e6-8e94-f7c17b838adc",
+      "position": [
+        0,
+        1760
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "CAXA9ykEhtP1WUjG"
+        },
+        "options": {},
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.body.id }}"
+            }
+          ]
+        }
+      },
+      "name": "Delete game",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "alwaysOutputData": true,
+      "id": "5d388da5-b5a3-44c7-af71-3f02e984d2aa",
+      "position": [
+        260,
+        1760
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "lF1RIVRjKQe6Wx0R"
+        },
+        "returnAll": true
+      },
+      "name": "Get all groups (game delete)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "id": "021b15fd-615e-4709-b4a5-de943ca09685",
+      "position": [
+        520,
+        1760
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== Planner (gedeeld) =====\n// Regels:\n// - een groep speelt maximaal 1 game tegelijk\n// - een game wordt maximaal door 1 groep tegelijk gespeeld\n// - de volgorde ligt vast: een groep speelt altijd zijn eerste game die nog niet klaar is\n// - is die game bezet door een andere groep, dan wacht de groep (wachttijd telt niet mee)\n// - wachten meerdere groepen op dezelfde game, dan krijgt de oudste groep (laagste id) hem eerst\nconst now = new Date();\n\nfunction parseRows(items) {\n  return items\n    .filter(i => i.json.id)\n    .map(i => ({\n      id: i.json.id,\n      name: i.json.name,\n      members: JSON.parse(i.json.members || '[]'),\n      games: JSON.parse(i.json.games || '[]'),\n    }))\n    .sort((a, b) => a.id - b.id); // oudste groep krijgt als eerste een vrije game\n}\n\nfunction stop(game) {\n  if (game.startedAt) {\n    game.timeSpent = (game.timeSpent || 0) + Math.max(0, (now - new Date(game.startedAt)) / 1000);\n    game.startedAt = null;\n  }\n}\n\nfunction schedule(groups) {\n  const busy = new Set();\n  // 1. Alleen de eerste niet-afgeronde game van een groep mag lopen (vaste volgorde).\n  //    Elke andere lopende game wordt gepauzeerd (tijd blijft bewaard).\n  //    Is die eerste game al bezet door een andere groep, dan wordt hij ook gestopt.\n  for (const group of groups) {\n    const first = group.games.find(g => !g.completed);\n    for (const g of group.games) {\n      if (!g.startedAt) continue;\n      if (g === first && !busy.has(g.gameId)) {\n        busy.add(g.gameId);\n      } else {\n        stop(g);\n      }\n    }\n  }\n  // 2. Groepen zonder lopende game: start hun volgende game (vaste volgorde) als die vrij is\n  for (const group of groups) {\n    if (group.games.some(g => g.startedAt)) continue;\n    const next = group.games.find(g => !g.completed);\n    if (next && !busy.has(next.gameId)) {\n      next.startedAt = now.toISOString();\n      busy.add(next.gameId);\n    }\n  }\n  return groups;\n}\n\n// Zet een game op klaar / niet klaar. Zonder groupId: de groep die deze game nu speelt.\nfunction applyStatus(groups, groupId, gameId, completed) {\n  let group;\n  if (groupId != null && groupId !== '') {\n    group = groups.find(g => g.id === Number(groupId));\n    if (!group) return { status: 404, error: `Groep ${groupId} niet gevonden` };\n  } else {\n    group = groups.find(gr => gr.games.some(g => g.gameId === Number(gameId) && g.startedAt));\n    if (!group) return { status: 404, error: `Game ${gameId} wordt nu door geen enkele groep gespeeld` };\n  }\n  const game = gameId != null && gameId !== ''\n    ? group.games.find(g => g.gameId === Number(gameId))\n    : group.games.find(g => g.startedAt);\n  if (!game) return { status: 404, error: `Game niet gevonden bij ${group.name}` };\n\n  game.completed = completed;\n  if (completed) stop(game);\n  schedule(groups);\n\n  const nextGame = group.games.find(g => g.startedAt);\n  return {\n    status: 200,\n    response: {\n      ok: true,\n      group: group.name,\n      gameId: game.gameId,\n      completed,\n      nextGameId: nextGame ? nextGame.gameId : null,\n      groupStatus: nextGame ? 'running' : group.games.every(g => g.completed) ? 'done' : 'waiting',\n    },\n  };\n}\n\n// Items voor \"Update row(s)\". Het eerste item draagt ook het antwoord voor de webhook.\nfunction toItems(groups, status, response) {\n  if (!groups.length) return [{ json: { _status: status, _response: response } }];\n  return groups.map((g, i) => ({\n    json: {\n      id: g.id,\n      name: g.name,\n      members: JSON.stringify(g.members),\n      games: JSON.stringify(g.games),\n      ...(i === 0 ? { _status: status, _response: response } : {}),\n    },\n  }));\n}\n// ===== Einde planner =====\n\n// Verwijderde game uit elke groep halen; daarna opnieuw plannen\n// (een groep die deze game speelde of erop wachtte, gaat door naar zijn volgende game)\nconst gameId = Number($('POST games delete').first().json.body.id);\nconst groups = parseRows($input.all());\nfor (const group of groups) {\n  group.games = group.games.filter(g => g.gameId !== gameId);\n}\nschedule(groups);\nreturn toItems(groups, 200, { ok: true });"
+      },
+      "name": "Remove game + schedule",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "becb0f27-ee24-4f5d-b5a4-f73ec4c75ec8",
+      "position": [
+        780,
+        1760
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json._response) }}",
+        "options": {
+          "responseCode": "={{ $json._status }}"
+        }
+      },
+      "name": "Respond games delete",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "id": "61e40168-f8e6-4f22-b176-48ba0f57466d",
+      "position": [
+        1040,
+        1760
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "lF1RIVRjKQe6Wx0R"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $json.name }}",
+            "members": "={{ $json.members }}",
+            "games": "={{ $json.games }}"
+          },
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "members",
+              "displayName": "members",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "games",
+              "displayName": "games",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": false,
+              "removed": false
+            }
+          ]
+        },
+        "options": {},
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        }
+      },
+      "name": "Update groups (game delete)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "id": "5de1352a-5493-4d1e-b869-adfb03e638cf",
+      "position": [
+        1300,
+        1760
+      ]
     }
   ],
   "connections": {
@@ -1379,6 +1554,61 @@
         [
           {
             "node": "Update groups (complete)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST games delete": {
+      "main": [
+        [
+          {
+            "node": "Delete game",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete game": {
+      "main": [
+        [
+          {
+            "node": "Get all groups (game delete)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get all groups (game delete)": {
+      "main": [
+        [
+          {
+            "node": "Remove game + schedule",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove game + schedule": {
+      "main": [
+        [
+          {
+            "node": "Respond games delete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond games delete": {
+      "main": [
+        [
+          {
+            "node": "Update groups (game delete)",
             "type": "main",
             "index": 0
           }
