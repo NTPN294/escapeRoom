@@ -80,7 +80,7 @@ h3 {
   margin-right: -0.6rem;
 }
 
-.delete-game {
+.card-icon {
   width: 28px;
   height: 28px;
   border: none;
@@ -90,6 +90,15 @@ h3 {
   font-size: 1.25rem;
   line-height: 1;
   cursor: pointer;
+}
+
+.edit-game {
+  font-size: 1rem;
+}
+
+.edit-game:hover {
+  background-color: #f1f1f1;
+  color: #333;
 }
 
 .delete-game:hover {

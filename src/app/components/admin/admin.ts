@@ -273,14 +273,26 @@ export class Admin {
   protected readonly gamePopupOpen = signal(false);
   protected readonly gameFormName = signal('');
   protected readonly gameFormDescription = signal('');
+  /** null = nieuwe game, anders het id van de game die bewerkt wordt */
+  protected readonly gameEditingId = signal<number | null>(null);
   protected readonly gameNameTaken = computed(() => {
     const name = this.gameFormName().trim().toLowerCase();
-    return !!name && this.games().some(g => g.name.toLowerCase() === name);
+    const editing = this.gameEditingId();
+    return !!name && this.games().some(g => g.id !== editing && g.name.toLowerCase() === name);
   });
 
   protected openNewGame(): void {
+    this.gameEditingId.set(null);
     this.gameFormName.set('');
     this.gameFormDescription.set('');
+    this.saveError.set(null);
+    this.gamePopupOpen.set(true);
+  }
+
+  protected openEditGame(game: Game): void {
+    this.gameEditingId.set(game.id);
+    this.gameFormName.set(game.name);
+    this.gameFormDescription.set(game.description);
     this.saveError.set(null);
     this.gamePopupOpen.set(true);
   }
@@ -305,7 +317,13 @@ export class Admin {
     this.saving.set(true);
     this.saveError.set(null);
     try {
-      await this.groupService.addGame(name, this.gameFormDescription().trim());
+      const description = this.gameFormDescription().trim();
+      const id = this.gameEditingId();
+      if (id === null) {
+        await this.groupService.addGame(name, description);
+      } else {
+        await this.groupService.updateGame(id, name, description);
+      }
       this.closeGamePopup();
     } catch (err) {
       this.saveError.set((err as Error).message);

@@ -69,6 +69,7 @@ Alle paden beginnen met `/webhook/escaperoom`.
 |---------|-----------------------------|-------------------------------------------------|---------------|
 | GET     | `/games`                    | –                                               | site |
 | POST    | `/games`                    | `{ "name", "description" }`                     | site (admin) |
+| POST    | `/games/update`             | `{ "id", "name", "description" }`             | site (admin) |
 | POST    | `/games/delete`             | `{ "id" }` (haalt de game ook uit alle groepen) | site (admin) |
 | GET     | `/groups`                   | –                                               | site (elke 5 s) |
 | POST    | `/groups`                   | `{ "name", "members": [..], "gameIds": [..] }`  | site (admin) |

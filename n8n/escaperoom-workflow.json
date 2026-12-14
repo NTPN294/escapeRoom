@@ -1216,6 +1216,101 @@
         1300,
         1760
       ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "escaperoom/games/update",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "POST games update",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "8a1621eb-3a04-403c-a346-7ee8da48ad16",
+      "id": "f3100146-a116-4b0f-835d-f2792fcb6b30",
+      "position": [
+        0,
+        1980
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "CAXA9ykEhtP1WUjG"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $json.body.name }}",
+            "description": "={{ $json.body.description }}"
+          },
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": false,
+              "removed": false
+            }
+          ]
+        },
+        "options": {},
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.body.id }}"
+            }
+          ]
+        }
+      },
+      "name": "Update game",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "id": "9db8e9cf-cfa5-4f03-acf3-f187797f5a29",
+      "position": [
+        260,
+        1980
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true }) }}",
+        "options": {}
+      },
+      "name": "Respond games update",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "id": "be346a6c-7a05-474d-af08-e601e2bc25f2",
+      "position": [
+        520,
+        1980
+      ],
+      "executeOnce": true
     }
   ],
   "connections": {
@@ -1609,6 +1704,28 @@
         [
           {
             "node": "Update groups (game delete)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST games update": {
+      "main": [
+        [
+          {
+            "node": "Update game",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update game": {
+      "main": [
+        [
+          {
+            "node": "Respond games update",
             "type": "main",
             "index": 0
           }

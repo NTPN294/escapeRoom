@@ -83,7 +83,8 @@
             <h3>{{ game.name }}</h3>
             <div class="game-card-corner">
               <span class="game-id">ID {{ game.id }}</span>
-              <button type="button" class="delete-game" aria-label="Game verwijderen" title="Game verwijderen" (click)="pendingGameDelete.set(game)">×</button>
+              <button type="button" class="card-icon edit-game" aria-label="Game bewerken" title="Game bewerken" (click)="openEditGame(game)">✎</button>
+              <button type="button" class="card-icon delete-game" aria-label="Game verwijderen" title="Game verwijderen" (click)="pendingGameDelete.set(game)">×</button>
             </div>
           </div>
           <p>{{ game.description }}</p>
@@ -223,7 +224,7 @@
   <div class="overlay" (click)="closeGamePopup()">
     <div class="modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
       <div class="modal-header">
-        <h3>Game toevoegen</h3>
+        <h3>{{ gameEditingId() === null ? 'Game toevoegen' : 'Game bewerken' }}</h3>
         <button type="button" class="close" aria-label="Sluiten" (click)="closeGamePopup()">×</button>
       </div>
 
@@ -264,7 +265,7 @@
           [disabled]="!gameFormName().trim() || gameNameTaken() || saving()"
           (click)="saveGame()"
         >
-          {{ saving() ? 'Opslaan…' : 'Game toevoegen' }}
+          {{ saving() ? 'Opslaan…' : gameEditingId() === null ? 'Game toevoegen' : 'Opslaan' }}
         </button>
       </div>
     </div>
