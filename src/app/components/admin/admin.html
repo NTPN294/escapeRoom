@@ -81,7 +81,10 @@
         <div class="card game-card">
           <div class="game-card-header">
             <h3>{{ game.name }}</h3>
-            <span class="game-id">ID {{ game.id }}</span>
+            <div class="game-card-corner">
+              <span class="game-id">ID {{ game.id }}</span>
+              <button type="button" class="delete-game" aria-label="Game verwijderen" title="Game verwijderen" (click)="pendingGameDelete.set(game)">×</button>
+            </div>
           </div>
           <p>{{ game.description }}</p>
 
@@ -93,7 +96,6 @@
             } @else {
               <span class="free">Vrij</span>
             }
-            <button type="button" class="btn btn-ghost btn-small danger delete-game" (click)="pendingGameDelete.set(game)">Verwijderen</button>
           </div>
 
           <div class="complete-link">

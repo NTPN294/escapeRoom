@@ -73,8 +73,28 @@ h3 {
   gap: 0.4rem;
 }
 
+.game-card-corner {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-right: -0.6rem;
+}
+
 .delete-game {
-  margin-left: auto;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #aaa;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.delete-game:hover {
+  background-color: var(--light-red);
+  color: var(--red);
 }
 
 .occupied,
