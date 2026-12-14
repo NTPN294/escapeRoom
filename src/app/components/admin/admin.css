@@ -55,7 +55,7 @@ h3 {
 
 .game-card-header {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 0.5rem;
 }
@@ -73,10 +73,23 @@ h3 {
   gap: 0.4rem;
 }
 
+.game-card-title {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.game-card-title h3 {
+  margin: 0;
+}
+
 .game-card-corner {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 0.25rem;
+  margin-top: -0.2rem;
   margin-right: -0.6rem;
 }
 

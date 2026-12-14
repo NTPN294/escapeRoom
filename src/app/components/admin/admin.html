@@ -80,9 +80,11 @@
       @for (game of games(); track game.id) {
         <div class="card game-card">
           <div class="game-card-header">
-            <h3>{{ game.name }}</h3>
-            <div class="game-card-corner">
+            <div class="game-card-title">
+              <h3>{{ game.name }}</h3>
               <span class="game-id">ID {{ game.id }}</span>
+            </div>
+            <div class="game-card-corner">
               <button type="button" class="card-icon edit-game" aria-label="Game bewerken" title="Game bewerken" (click)="openEditGame(game)">✎</button>
               <button type="button" class="card-icon delete-game" aria-label="Game verwijderen" title="Game verwijderen" (click)="pendingGameDelete.set(game)">×</button>
             </div>
